@@ -12,6 +12,11 @@ COPY ml ./ml
 COPY database ./database
 
 ENV PYTHONPATH=/srv/edupredict-ai:/srv/edupredict-ai/backend
+
+RUN mkdir -p /srv/edupredict-ai/ml/saved_models /srv/edupredict-ai/ml/datasets/uploaded \
+    && python -m ml.training.train_models \
+    && chmod -R 777 /srv/edupredict-ai/ml
+
 WORKDIR /srv/edupredict-ai/backend
 
 EXPOSE 8000
