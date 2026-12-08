@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F8FAFC;
+  --navy-primary: #0F2547;
+  --navy-accent: #1E3A5F;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: #0F172A;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}

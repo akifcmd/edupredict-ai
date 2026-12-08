@@ -1,0 +1,237 @@
+{
+  "version_tag": "v20261208065850",
+  "algorithm_name": "Random Forest",
+  "is_synthetic_demo": true,
+  "dataset_label": "Synthetic Academic Early-Warning Dataset (Demo Only)",
+  "training_samples": 1200,
+  "high_risk_threshold": 0.55,
+  "medium_risk_threshold": 0.3,
+  "validation_metrics": {
+    "accuracy": 0.8458,
+    "precision_macro": 0.8376,
+    "recall_macro": 0.8416,
+    "recall_high_risk": 0.9231,
+    "f1_macro": 0.839,
+    "f1_high_risk": 0.8972,
+    "roc_auc_ovr": 0.9546,
+    "selection_score": 0.9026,
+    "confusion_matrix": [
+      [
+        105,
+        12,
+        0
+      ],
+      [
+        14,
+        50,
+        7
+      ],
+      [
+        0,
+        4,
+        48
+      ]
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.8367,
+    "precision_macro": 0.8228,
+    "recall_macro": 0.8314,
+    "recall_high_risk": 0.8906,
+    "f1_macro": 0.8268,
+    "f1_high_risk": 0.8636,
+    "roc_auc_ovr": 0.9532,
+    "selection_score": 0.8809,
+    "confusion_matrix": [
+      [
+        130,
+        17,
+        0
+      ],
+      [
+        14,
+        64,
+        11
+      ],
+      [
+        0,
+        7,
+        57
+      ]
+    ]
+  },
+  "all_models_comparison": [
+    {
+      "algorithm_name": "Logistic Regression",
+      "validation": {
+        "accuracy": 0.825,
+        "precision_macro": 0.8154,
+        "recall_macro": 0.7999,
+        "recall_high_risk": 0.8846,
+        "f1_macro": 0.7981,
+        "f1_high_risk": 0.844,
+        "roc_auc_ovr": 0.9479,
+        "selection_score": 0.8682,
+        "confusion_matrix": [
+          [
+            113,
+            4,
+            0
+          ],
+          [
+            21,
+            39,
+            11
+          ],
+          [
+            0,
+            6,
+            46
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.82,
+        "precision_macro": 0.8041,
+        "recall_macro": 0.8067,
+        "recall_high_risk": 0.9531,
+        "f1_macro": 0.7918,
+        "f1_high_risk": 0.8414,
+        "roc_auc_ovr": 0.952,
+        "selection_score": 0.9046,
+        "confusion_matrix": [
+          [
+            138,
+            9,
+            0
+          ],
+          [
+            22,
+            47,
+            20
+          ],
+          [
+            0,
+            3,
+            61
+          ]
+        ]
+      }
+    },
+    {
+      "algorithm_name": "Random Forest",
+      "validation": {
+        "accuracy": 0.8458,
+        "precision_macro": 0.8376,
+        "recall_macro": 0.8416,
+        "recall_high_risk": 0.9231,
+        "f1_macro": 0.839,
+        "f1_high_risk": 0.8972,
+        "roc_auc_ovr": 0.9546,
+        "selection_score": 0.9026,
+        "confusion_matrix": [
+          [
+            105,
+            12,
+            0
+          ],
+          [
+            14,
+            50,
+            7
+          ],
+          [
+            0,
+            4,
+            48
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.8367,
+        "precision_macro": 0.8228,
+        "recall_macro": 0.8314,
+        "recall_high_risk": 0.8906,
+        "f1_macro": 0.8268,
+        "f1_high_risk": 0.8636,
+        "roc_auc_ovr": 0.9532,
+        "selection_score": 0.8809,
+        "confusion_matrix": [
+          [
+            130,
+            17,
+            0
+          ],
+          [
+            14,
+            64,
+            11
+          ],
+          [
+            0,
+            7,
+            57
+          ]
+        ]
+      }
+    },
+    {
+      "algorithm_name": "XGBoost",
+      "validation": {
+        "accuracy": 0.8708,
+        "precision_macro": 0.8659,
+        "recall_macro": 0.868,
+        "recall_high_risk": 0.9038,
+        "f1_macro": 0.8669,
+        "f1_high_risk": 0.9038,
+        "roc_auc_ovr": 0.9596,
+        "selection_score": 0.9011,
+        "confusion_matrix": [
+          [
+            105,
+            11,
+            1
+          ],
+          [
+            10,
+            57,
+            4
+          ],
+          [
+            0,
+            5,
+            47
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.8733,
+        "precision_macro": 0.8654,
+        "recall_macro": 0.8711,
+        "recall_high_risk": 0.9062,
+        "f1_macro": 0.868,
+        "f1_high_risk": 0.8992,
+        "roc_auc_ovr": 0.9612,
+        "selection_score": 0.903,
+        "confusion_matrix": [
+          [
+            132,
+            15,
+            0
+          ],
+          [
+            10,
+            72,
+            7
+          ],
+          [
+            0,
+            6,
+            58
+          ]
+        ]
+      }
+    }
+  ],
+  "trained_at": "2026-12-08T06:58:50.294539+00:00"
+}
