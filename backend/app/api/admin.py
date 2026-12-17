@@ -27,7 +27,6 @@ from app.schemas.schemas import (
     TeacherOut,
 )
 from app.services.prediction_service import ensure_model_version_in_db
-from ml.training.train_models import train_and_select_model
 
 router = APIRouter(prefix="/api", tags=["Administration & Settings"])
 
@@ -218,6 +217,17 @@ async def retrain_ml_pipeline(
     db: Session = Depends(get_db),
 ):
     """Retrain Logistic Regression, Random Forest, and XGBoost on synthetic or uploaded labeled CSV."""
+    try:
+        from ml.training.train_models import train_and_select_model
+    except ImportError:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail=(
+                "Full model retraining requires scikit-learn/xgboost/shap in a Docker/local ML worker. "
+                "The serverless runtime serves the pre-trained calibrated model and exact TreeSHAP engine."
+            ),
+        )
+
     dataset_path = None
     is_synthetic = True
     label = "Synthetic Academic Early-Warning Dataset (Demo Only)"

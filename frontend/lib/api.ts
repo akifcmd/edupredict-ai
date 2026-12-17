@@ -1,4 +1,5 @@
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const rawApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+const API_BASE = rawApiUrl ? rawApiUrl.replace(/\/+$/, "") : "";
 
 const TOKEN_STORAGE_KEY = "edupredict_access_token";
 

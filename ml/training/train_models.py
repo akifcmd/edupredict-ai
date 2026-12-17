@@ -241,6 +241,11 @@ def train_and_select_model(
     with open(output_dir / "model_metrics.json", "w", encoding="utf-8") as f:
         json.dump(metrics_summary, f, indent=2)
 
+    if best_name == "Random Forest":
+        from ml.training.export_lightweight_bundle import export_bundle_to_lightweight_json
+
+        export_bundle_to_lightweight_json(bundle_path, output_dir / "lightweight_model.json.gz")
+
     return {
         "bundle_path": str(bundle_path),
         **metrics_summary,

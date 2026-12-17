@@ -1,7 +1,9 @@
 """Database engine, session factory, and declarative base."""
+import os
 from typing import Generator
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.pool import NullPool
 from app.core.config import settings
 
 
@@ -21,6 +23,14 @@ def _build_engine():
             cursor.close()
 
         return engine
+
+    if os.environ.get("VERCEL"):
+        return create_engine(
+            url,
+            poolclass=NullPool,
+            pool_pre_ping=True,
+            echo=False,
+        )
 
     return create_engine(
         url,

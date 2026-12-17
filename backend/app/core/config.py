@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     # Database: Neon PostgreSQL in production via DATABASE_URL, SQLite only for local dev/test
     DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'edupredict_dev.db').as_posix()}"
+    POSTGRES_URL: str | None = None
 
     # Security / Auth
     JWT_SECRET_KEY: str = "dev-only-insecure-secret-change-in-production-min-32-chars"
@@ -50,6 +51,8 @@ class Settings(BaseSettings):
     def normalized_database_url(self) -> str:
         """Normalize postgres:// URLs from Vercel/Neon to SQLAlchemy psycopg3 driver."""
         url = self.DATABASE_URL.strip()
+        if url.startswith("sqlite:") and self.POSTGRES_URL:
+            url = self.POSTGRES_URL.strip()
         if url.startswith("postgres://"):
             url = "postgresql+psycopg://" + url[len("postgres://") :]
         elif url.startswith("postgresql://") and "+psycopg" not in url:

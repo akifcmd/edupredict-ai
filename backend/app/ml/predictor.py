@@ -1,43 +1,68 @@
-"""Backend ML inference and SHAP explanation service."""
+"""Backend ML inference and SHAP explanation service (full + serverless lightweight fallback)."""
+import json
 from pathlib import Path
 import sys
 from typing import Any, Dict, Optional
 
-import joblib
-import numpy as np
-
 from app.core.config import PROJECT_ROOT, settings
-
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
-from ml.evaluation.explainer import (
-    build_teacher_summary_and_recommendations,
-    compute_shap_explanation,
-)
-from ml.training.train_models import train_and_select_model
+from app.ml.lightweight_engine import LightweightPredictor
 
 
 class MLPredictorService:
-    """Thread-safe lazy loader for the active calibrated ML bundle."""
+    """Thread-safe lazy loader supporting both full sklearn/SHAP and pure-Python serverless inference."""
 
     def __init__(self) -> None:
         self._bundle: Optional[Dict[str, Any]] = None
         self._bundle_mtime: float = 0.0
+        self._lightweight: Optional[LightweightPredictor] = None
 
     @property
     def bundle_path(self) -> Path:
         return Path(settings.ML_MODEL_DIR) / "active_model_bundle.joblib"
 
-    def ensure_loaded(self, force_reload: bool = False) -> Dict[str, Any]:
-        path = self.bundle_path
-        if not path.exists():
-            train_and_select_model(output_dir=path.parent)
+    @property
+    def lightweight_path(self) -> Path:
+        bundled = Path(__file__).resolve().parent / "lightweight_model.json.gz"
+        if bundled.exists():
+            return bundled
+        return Path(settings.ML_MODEL_DIR) / "lightweight_model.json.gz"
 
-        mtime = path.stat().st_mtime
-        if force_reload or self._bundle is None or mtime != self._bundle_mtime:
-            self._bundle = joblib.load(path)
-            self._bundle_mtime = mtime
+    def _can_use_full_ml(self) -> bool:
+        try:
+            import joblib  # noqa: F401
+            import shap  # noqa: F401
+            return self.bundle_path.exists()
+        except ImportError:
+            return False
+
+    def ensure_loaded(self, force_reload: bool = False) -> Dict[str, Any]:
+        # 1. Use full sklearn/XGBoost/SHAP bundle if libraries + artifact exist
+        if self._can_use_full_ml():
+            import joblib
+
+            path = self.bundle_path
+            mtime = path.stat().st_mtime
+            if force_reload or self._bundle is None or mtime != self._bundle_mtime:
+                self._bundle = joblib.load(path)
+                self._bundle_mtime = mtime
+            return self._bundle
+
+        # 2. Serverless lightweight JSON + exact TreeSHAP engine (Vercel Python runtime)
+        lw_path = self.lightweight_path
+        if lw_path.exists():
+            if force_reload or self._lightweight is None:
+                self._lightweight = LightweightPredictor(lw_path)
+            return self._lightweight.bundle
+
+        # 3. Last resort: attempt training if full ML packages exist
+        if str(PROJECT_ROOT) not in sys.path:
+            sys.path.insert(0, str(PROJECT_ROOT))
+        from ml.training.train_models import train_and_select_model
+        import joblib
+
+        train_and_select_model(output_dir=self.bundle_path.parent)
+        self._bundle = joblib.load(self.bundle_path)
+        self._bundle_mtime = self.bundle_path.stat().st_mtime
         return self._bundle
 
     def predict_student_risk(
@@ -47,6 +72,22 @@ class MLPredictorService:
         medium_risk_threshold: Optional[float] = None,
     ) -> Dict[str, Any]:
         """Run calibrated risk classification + SHAP explanations for one student."""
+        if not self._can_use_full_ml():
+            self.ensure_loaded()
+            if self._lightweight is not None:
+                return self._lightweight.predict_student_risk(
+                    features=features,
+                    high_risk_threshold=high_risk_threshold,
+                    medium_risk_threshold=medium_risk_threshold,
+                )
+
+        if str(PROJECT_ROOT) not in sys.path:
+            sys.path.insert(0, str(PROJECT_ROOT))
+        from ml.evaluation.explainer import (
+            build_teacher_summary_and_recommendations,
+            compute_shap_explanation,
+        )
+
         bundle = self.ensure_loaded()
         preprocessor = bundle["preprocessor"]
         calibrated_model = bundle["calibrated_model"]
@@ -71,8 +112,6 @@ class MLPredictorService:
         probs = calibrated_model.predict_proba(x_arr)[0]
         p_low, p_med, p_high = float(probs[0]), float(probs[1]), float(probs[2])
 
-        # Elevated academic risk probability combines High Risk + 0.5 * Medium Risk for continuous thresholding,
-        # while direct p_high triggers HIGH when crossing high_risk_threshold.
         elevated_risk_score = round(p_high + 0.45 * p_med, 4)
 
         if p_high >= hi_thresh or elevated_risk_score >= (hi_thresh + 0.12):
