@@ -1,8 +1,8 @@
 {
-  "version_tag": "v20261208065850",
+  "version_tag": "v20261217074505",
   "algorithm_name": "Random Forest",
-  "is_synthetic_demo": true,
-  "dataset_label": "Synthetic Academic Early-Warning Dataset (Demo Only)",
+  "is_synthetic_demo": false,
+  "dataset_label": "Authorized Institutional Dataset",
   "training_samples": 1200,
   "high_risk_threshold": 0.55,
   "medium_risk_threshold": 0.3,
@@ -233,5 +233,5 @@
       }
     }
   ],
-  "trained_at": "2026-12-08T06:58:50.294539+00:00"
+  "trained_at": "2026-12-17T07:45:05.380894+00:00"
 }
